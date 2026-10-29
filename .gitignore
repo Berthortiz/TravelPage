@@ -7,6 +7,10 @@ dist/
 # dependencies
 node_modules/
 
+# agent skills
+skills/
+.agents/skills/
+
 # logs
 npm-debug.log*
 yarn-debug.log*
