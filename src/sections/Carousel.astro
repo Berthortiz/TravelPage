@@ -2,14 +2,40 @@
 // import { Image } from "@astrojs/image/components"; componenet para optimizar
 
 const logos = [
-  { name: "booking", src: "/img/logos-app/booking.svg", alt: "Booking" },
-  { name: "airbnb", src: "/img/logos-app/logo-airbnb.svg", alt: "Airbnb" },
-  { name: "expedia", src: "/img/logos-app/logo-expedia.svg", alt: "Expedia" },
-  { name: "orbitz", src: "/img/logos-app/logo-orbitz.svg", alt: "Orbitz" },
+  {
+    name: "booking",
+    src: "/img/logos-app/booking.svg",
+    alt: "Booking",
+    width: 101,
+    height: 18,
+  },
+  {
+    name: "airbnb",
+    src: "/img/logos-app/logo-airbnb.svg",
+    alt: "Airbnb",
+    width: 92,
+    height: 29,
+  },
+  {
+    name: "expedia",
+    src: "/img/logos-app/logo-expedia.svg",
+    alt: "Expedia",
+    width: 107,
+    height: 31,
+  },
+  {
+    name: "orbitz",
+    src: "/img/logos-app/logo-orbitz.svg",
+    alt: "Orbitz",
+    width: 105,
+    height: 20,
+  },
   {
     name: "tripavisor",
     src: "/img/logos-app/logo-tripavisor.svg",
     alt: "TripAdvisor",
+    width: 107,
+    height: 17,
   },
 ];
 ---
@@ -23,14 +49,22 @@ const logos = [
     <!-- el w-fit es importante para la animación -->
     <div class="sectionCarousel w-fit flex items-center">
       {
-        [...logos, ...logos]?.map((logo) => {
+        [...logos, ...logos].map((logo, index) => {
+          // La segunda mitad solo existe para que el bucle sea continuo.
+          const isDuplicate = index >= logos.length;
           return (
-            <div class="itemCarousel w-[200px] py-4 px-6 flex justify-center items-center lg:w-[250px]">
+            <div
+              class="itemCarousel w-[140px] h-14 shrink-0 px-5 flex justify-center items-center lg:w-[180px] lg:h-[72px]"
+              aria-hidden={isDuplicate ? "true" : undefined}
+            >
               <img
-                width=""
-                class="w-full h-full  "
+                width={logo.width}
+                height={logo.height}
+                class="w-full h-full object-contain"
                 src={logo.src}
-                alt={logo.alt}
+                alt={isDuplicate ? "" : logo.alt}
+                loading="lazy"
+                decoding="async"
               />
             </div>
           );
@@ -51,6 +85,12 @@ const logos = [
     }
     100% {
       transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sectionCarousel {
+      animation: none;
     }
   }
 </style>
