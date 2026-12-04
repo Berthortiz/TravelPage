@@ -16,7 +16,7 @@ const links = [
 >
     <div
         id="header-pc"
-        class="flex lg:max-w-7xl w-full justify-between mx-auto px-6 py-0 md:w-full md:items-center"
+        class="flex lg:max-w-7xl w-full justify-between mx-auto px-6 lg:py-0 md:w-full md:items-center"
     >
         <div class="flex items-center">
             <a href="/" class="relative block w-10 aspect-[55/49] font-bold">
@@ -40,13 +40,11 @@ const links = [
             role="navigation"
             aria-label="Principal"
         >
-            {
-                links.map((link) => (
-                    <a class="text-nav-custom text-[1.1em]" href={link.href}>
-                        {link.label}
-                    </a>
-                ))
-            }
+            {links.map((link) => (
+                <a class="text-nav-custom text-[1.1em]" href={link.href}>
+                    {link.label}
+                </a>
+            ))}
         </nav>
 
         <ButtonPrimary
@@ -76,7 +74,8 @@ const links = [
                     stroke="currentColor"
                     stroke-width="2"
                     stroke-linecap="round"
-                    stroke-linejoin="round"></path>
+                    stroke-linejoin="round"
+                ></path>
             </svg>
         </button>
     </div>
@@ -122,31 +121,28 @@ const links = [
                         stroke="currentColor"
                         stroke-width="2"
                         stroke-linecap="round"
-                        stroke-linejoin="round"></path>
+                        stroke-linejoin="round"
+                    ></path>
                 </svg>
             </button>
         </div>
 
         <div class="flex flex-col items-center gap-6 text-center mt-8 text-xl">
-            {
-                links.map((link) => (
-                    <a
-                        class="text-blue-50 w-full block py-3 border-b border-"
-                        href={link.href}
-                    >
-                        {link.label}
-                    </a>
-                ))
-            }
+            {links.map((link) => (
+                <a
+                    class="text-blue-50 w-full block py-3 border-b border-"
+                    href={link.href}
+                >
+                    {link.label}
+                </a>
+            ))}
 
             <ButtonPrimary
                 title="Contacto"
                 link="https://wa.link/bqgy6d"
                 additionalClass="px-3 py-2 text-white border text-center block mt-4"
             />
-            <div
-                class="text-white font-bold flex flex-wrap justify-center gap-4.5"
-            >
+            <div class="text-white font-bold flex flex-wrap justify-center gap-4.5">
                 <p class="w-full">Redes Sociales</p>
 
                 <a
@@ -163,9 +159,7 @@ const links = [
                         class="w-9 h-9 fill-current text-white"
                         aria-hidden="true"
                     >
-                        <path
-                            d="M23.498 6.186a2.997 2.997 0 0 0-2.11-2.123C19.505 3.5 12 3.5 12 3.5s-7.505 0-9.388.563a2.997 2.997 0 0 0-2.11 2.123A31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .502 5.814 2.997 2.997 0 0 0 2.11 2.123C4.495 20.5 12 20.5 12 20.5s7.505 0 9.388-.563a2.997 2.997 0 0 0 2.11-2.123A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.502-5.814ZM9.75 15.568V8.432L15.5 12l-5.75 3.568Z"
-                        ></path>
+                        <path d="M23.498 6.186a2.997 2.997 0 0 0-2.11-2.123C19.505 3.5 12 3.5 12 3.5s-7.505 0-9.388.563a2.997 2.997 0 0 0-2.11 2.123A31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .502 5.814 2.997 2.997 0 0 0 2.11 2.123C4.495 20.5 12 20.5 12 20.5s7.505 0 9.388-.563a2.997 2.997 0 0 0 2.11-2.123A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.502-5.814ZM9.75 15.568V8.432L15.5 12l-5.75 3.568Z"></path>
                     </svg>
                 </a>
 
@@ -183,9 +177,7 @@ const links = [
                         class="w-8 h-8 fill-current text-white"
                         aria-hidden="true"
                     >
-                        <path
-                            d="M7.03 2h9.94A5.03 5.03 0 0 1 22 7.03v9.94A5.03 5.03 0 0 1 16.97 22H7.03A5.03 5.03 0 0 1 2 16.97V7.03A5.03 5.03 0 0 1 7.03 2Zm0 2A3.03 3.03 0 0 0 4 7.03v9.94A3.03 3.03 0 0 0 7.03 20h9.94A3.03 3.03 0 0 0 20 16.97V7.03A3.03 3.03 0 0 0 16.97 4H7.03Zm9.84 1.43a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"
-                        ></path>
+                        <path d="M7.03 2h9.94A5.03 5.03 0 0 1 22 7.03v9.94A5.03 5.03 0 0 1 16.97 22H7.03A5.03 5.03 0 0 1 2 16.97V7.03A5.03 5.03 0 0 1 7.03 2Zm0 2A3.03 3.03 0 0 0 4 7.03v9.94A3.03 3.03 0 0 0 7.03 20h9.94A3.03 3.03 0 0 0 20 16.97V7.03A3.03 3.03 0 0 0 16.97 4H7.03Zm9.84 1.43a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"></path>
                     </svg>
                 </a>
 
@@ -202,9 +194,7 @@ const links = [
                         class="w-8 h-8 fill-current text-white -mt-0.4 -ml-0.5"
                         aria-hidden="true"
                     >
-                        <path
-                            d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.149-.174.198-.297.297-.495.099-.198.05-.372-.025-.521-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.372-.01-.57-.01-.198 0-.521.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.073.149.198 2.096 3.2 5.077 4.487.709.306 1.262.49 1.694.626.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.174-1.413-.074-.123-.272-.198-.57-.347Z"
-                        ></path>
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.149-.174.198-.297.297-.495.099-.198.05-.372-.025-.521-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.372-.01-.57-.01-.198 0-.521.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.073.149.198 2.096 3.2 5.077 4.487.709.306 1.262.49 1.694.626.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.174-1.413-.074-.123-.272-.198-.57-.347Z"></path>
                     </svg>
                 </a>
 
@@ -312,7 +302,10 @@ const links = [
                 background-color: #ff6524 !important;
             }
             #header-travel {
-                height: 60px;
+                height: 106px;
+            }
+            #header-pc {
+                padding-block: 25px;
             }
         }
         #travel-pc {
@@ -330,7 +323,7 @@ const links = [
                 // ease: "back.out(1.7)",
                 scrollTrigger: {
                     trigger: "#priceTravel",
-                    markers: true,
+                    // markers: true,
 
                     scrub: 1,
                     // pin: true,

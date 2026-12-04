@@ -1,77 +1,467 @@
 ---
+import { getImage, Image } from "astro:assets";
 import ButtonReserve from "../components/ButtonReserve.astro";
-import IconPoint from "/public/icon-point.svg";
-import IconAir from "../assets//icons/icon-air.svg";
+import ButtonWhatsapp from "../components/ButtonWhatsapp.astro";
 import { Icon } from "astro-icon/components";
+
+import "swiper/css";
+import "swiper/css/effect-fade";
+
+import imgJapon from "../assets/img-slider/1/japon.png";
+import imgJaponMobile from "../assets/img-slider/1/japon.png_3f449f2e.jpg";
+import videoJaponHorizontal from "../assets/img-slider/1/video-horizontal.mp4";
+import videoJaponVertical from "../assets/img-slider/1/video-vertical.mp4";
+import imgOsaka from "../assets/img-slider/2/flores-de-cerezo-y-castillo-en-Wosaka-japon (1).jpg";
+import imgOsakaMobile from "../assets/img-slider/2/flores-de-cerezo-y-castillo-en-Wosaka-japon_(1).jpg_61537f22.jpg";
+import videoOsakaHorizontal from "../assets/img-slider/2/video-horizontal.mp4";
+import videoOsakaVertical from "../assets/img-slider/2/video-vertical.mp4";
+import imgRuta from "../assets/img-slider/3/road-7704729_1280.jpg";
+import imgRutaMobile from "../assets/img-slider/3/unnamed (3).jpg";
+import videoRutaHorizontal from "../assets/img-slider/3/video-horizontal.mp4";
+import videoRutaVertical from "../assets/img-slider/3/video-vertical.mp4";
+
+const imgJaponMobileWebp = await getImage({
+    src: imgJaponMobile,
+    format: "webp",
+    quality: 82,
+});
+
+const imgOsakaMobileWebp = await getImage({
+    src: imgOsakaMobile,
+    format: "webp",
+    quality: 82,
+});
+
+const imgRutaMobileWebp = await getImage({
+    src: imgRutaMobile,
+    format: "webp",
+    quality: 82,
+});
+
+const slides = [
+    {
+        img: imgJapon,
+        mobileImg: imgJaponMobileWebp.src,
+        videoHorizontal: videoJaponHorizontal,
+        videoVertical: videoJaponVertical,
+        // No se redimensiona: ya está por debajo de 1920px de ancho
+        resizeWidth: undefined,
+        alt: "Paisaje de Japón con el monte Fuji",
+        title: "Viaja a Japón",
+        description:
+            "Organiza tu viaje a Japón con expertos en turismo japonés. Ofrecemos paquetes personalizados, rutas temáticas, asistencia en español y recursos exclusivos para que tu experiencia sea inolvidable.",
+        price: "$2,999 USD",
+        place: "Japón",
+        date: "13/12/27",
+    },
+    {
+        img: imgOsaka,
+        mobileImg: imgOsakaMobileWebp.src,
+        videoHorizontal: videoOsakaHorizontal,
+        videoVertical: videoOsakaVertical,
+        resizeWidth: 1920,
+        alt: "Flores de cerezo y castillo de Osaka, Japón",
+        title: "Descubre Osaka",
+        description:
+            "Recorre el castillo de Osaka entre flores de cerezo, disfruta su gastronomía callejera y vive la mezcla perfecta entre tradición y modernidad en el corazón de Kansai.",
+        price: "$2,999 USD",
+        place: "Osaka",
+        date: "13/12/27",
+    },
+    {
+        img: imgRuta,
+        mobileImg: imgRutaMobileWebp.src,
+        videoHorizontal: videoRutaHorizontal,
+        videoVertical: videoRutaVertical,
+        // No se redimensiona: ya está por debajo de 1920px de ancho
+        resizeWidth: undefined,
+        alt: "Carretera escénica en Japón",
+        title: "Rutas temáticas",
+        description:
+            "Diseñamos rutas a tu medida: carreteras escénicas, pueblos históricos y paradas exclusivas. Tú eliges el ritmo, nosotros nos encargamos de cada detalle del trayecto.",
+        price: "$2,999 USD",
+        place: "Japón",
+        date: "13/12/27",
+    },
+];
 ---
 
 <main
     id="hero"
-    class="px-2 relative text-white bg-no-repeat bg-cover bg-center h-screen w-full"
+    class="relative h-dvh w-full overflow-hidden text-white bg-black"
 >
-    <div class="hero-overlay absolute bg-black opacity-50 inset-0 z-0"></div>
-    <div
-        id="hero-content"
-        class="max-w-7xl h-full mx-auto flex flex-col justify-center items-center gap-2"
-    >
-        <div
-            id="priceTravel"
-            class="pb-5 z-10 flex font-extralight gap-4 text-[1em]"
-        >
-            <div class="flex items-center gap-2">
-                <Icon name="icon-money" size={30} />
-                <span class="font-medium">$2,999 USD</span>
-            </div>
-            <div class="flex items-center gap-1.1">
-                <Icon name="icon-pointer" size={30} />
-                <span class="font-medium">Osaka</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-                <Icon name="icon-calendar" size={30} />
-
-                <span class="font-medium">13/12/27</span>
-            </div>
+    <!-- Slider de fondo -->
+    <div class="swiper hero-swiper h-full" aria-label="Destinos destacados">
+        <div class="swiper-wrapper">
+            {slides.map((slide, i) => (
+                <div
+                    class="swiper-slide"
+                    data-real={i}
+                    role="group"
+                    aria-label={`${i + 1} de ${slides.length}: ${slide.title}`}
+                >
+                    <picture class="hero-slide-fallback">
+                        {slide.mobileImg && (
+                            <source
+                                media="(max-width: 639px)"
+                                srcset={slide.mobileImg}
+                            />
+                        )}
+                        <Image
+                            src={slide.img}
+                            alt={slide.alt}
+                            width={slide.resizeWidth}
+                            format="webp"
+                            quality={82}
+                            class="h-full w-full object-cover"
+                            loading="eager"
+                            fetchpriority={i === 0 ? "high" : "auto"}
+                        />
+                    </picture>
+                    <video
+                        class="hero-video hero-video--horizontal"
+                        src={slide.videoHorizontal}
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                        aria-hidden="true"
+                    ></video>
+                    <video
+                        class="hero-video hero-video--vertical"
+                        src={slide.videoVertical}
+                        muted
+                        loop
+                        playsinline
+                        preload="none"
+                        aria-hidden="true"
+                    ></video>
+                </div>
+            ))}
         </div>
-        <h1
-            id="Travel-title-hero"
-            class="scale-[.8] text-[2.9em] pt-2 text-center leading-13 sm:text-7xl sm:leading-15 md:text-8xl montserrat-italic-black"
-        >
-            Viaja a Japón
-        </h1>
-        <p
-            id="hero-description-travel"
-            class="z-10 text-center text-[1em] p-2 font-light md:max-w-[75ch] sm:max-w-[55ch] sm:pt-5 md:pt-8"
-        >
-            Organiza tu viaje a Japón con expertos en turismo japonés. Ofrecemos
-            paquetes personalizados, rutas temáticas, asistencia en español y
-            recursos exclusivos para que tu experiencia sea inolvidable.
-        </p>
-        <ButtonReserve label="Reserva Ahora" class="btn-reserve z-10" />
+    </div>
+
+    <!-- Degradados para legibilidad: contenido a la izquierda y miniaturas abajo -->
+    <div class="hero-shade pointer-events-none absolute inset-0 z-[1]"></div>
+
+    <!-- Contenido por slide, lado izquierdo -->
+    <div class="absolute w-full top-[60%] z-10 pointer-events-none">
+        <div class="max-w-7xl mx-auto h-full px-6 md:px-10 relative flex flex-col justify-center items-start">
+            {slides.map((slide, i) => (
+                <div
+                    class:list={[
+                        "hero-copy absolute inset-x-6 md:inset-x-10 max-w-[38rem] pointer-events-none",
+                        i === 0 && "is-active",
+                    ]}
+                    aria-hidden={i === 0 ? "false" : "true"}
+                >
+                    <div
+                        id={i === 0 ? "priceTravel" : undefined}
+                        class="hero-meta hero-anim pb-5 flex flex-wrap font-extralight gap-4 text-[1em]"
+                    >
+                        <div class="flex items-center gap-2">
+                            <Icon name="icon-money" size={30} />
+                            <span class="font-medium">{slide.price}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <Icon name="icon-pointer" size={30} />
+                            <span class="font-medium">{slide.place}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <Icon name="icon-calendar" size={30} />
+                            <span class="font-medium">{slide.date}</span>
+                        </div>
+                    </div>
+                    <h1 class="hero-anim text-[2em] leading-[.95] text-left montserrat-italic-black">
+                        {slide.title}
+                    </h1>
+                    <p class="hero-anim text-[.9em] p-2 pl-0 font-light sm:max-w-[55ch] md:max-w-[62ch] sm:pt-5 md:pt-8">
+                        {slide.description}
+                    </p>
+                    <div class="hero-anim hero-actions pt-5 flex flex-wrap gap-3">
+                        <ButtonReserve label="Reserva" />
+                        <ButtonWhatsapp
+                            label="WhatsApp"
+                            href="https://wa.link/bqgy6d"
+                        />
+                    </div>
+                </div>
+            ))}
+        </div>
+    </div>
+
+    <!-- Flechas de navegación -->
+    <div class="absolute right-5 bottom-24 sm:bottom-9 md:right-8 z-20 hidden md:flex gap-3">
+        <button id="hero-prev" class="hero-arrow" aria-label="Slide anterior">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                    d="M15 5l-7 7 7 7"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                ></path>
+            </svg>
+        </button>
+        <button id="hero-next" class="hero-arrow" aria-label="Siguiente slide">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                    d="M9 5l7 7-7 7"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                ></path>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Miniaturas, abajo-centro -->
+    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex gap-3 px-4">
+        {slides.map((slide, i) => (
+            <button
+                class:list={[
+                    "hero-thumb rounded-xl overflow-hidden ring-1 ring-white/40",
+                    i === 0 && "is-active",
+                ]}
+                data-index={i}
+                aria-label={`Ver ${slide.title}`}
+                aria-current={i === 0 ? "true" : "false"}
+            >
+                <picture class="block h-full w-full">
+                    {slide.mobileImg && (
+                        <source
+                            media="(max-width: 639px)"
+                            srcset={slide.mobileImg}
+                        />
+                    )}
+                    <Image
+                        src={slide.img}
+                        alt=""
+                        width={320}
+                        format="webp"
+                        quality={70}
+                        class="h-full w-full object-cover pointer-events-none select-none"
+                        loading={i === 0 ? "eager" : "lazy"}
+                        decoding="async"
+                    />
+                </picture>
+            </button>
+        ))}
     </div>
 </main>
-<!-- bg-[url('/public/bg-japan.png')] -->
 
 <style>
-    #hero {
+    .hero-slide-fallback,
+    .hero-video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .hero-slide-fallback :global(img),
+    .hero-video {
+        object-fit: cover;
+    }
+
+    .hero-video {
+        opacity: 0;
+        transition: opacity 350ms ease;
+    }
+
+    .hero-video.is-playing {
+        opacity: 1;
+    }
+
+    .hero-video--vertical {
+        display: none;
+    }
+
+    @media (max-width: 639px) {
+        .hero-video--horizontal {
+            display: none;
+        }
+
+        .hero-video--vertical {
+            display: block;
+        }
+    }
+
+    .hero-shade {
         background:
-            /* linear-gradient(
+            linear-gradient(
                 to right,
-                rgba(0, 0, 0, 0.623),
-                rgba(0, 0, 0, 0.623)
-            ), */ url("/bg-japan.png");
-        background-size: cover;
-        background-repeat: no-repeat;
-        background-position: center;
+                rgba(0, 0, 0, 0.72) 0%,
+                rgba(0, 0, 0, 0.5) 38%,
+                rgba(0, 0, 0, 0.3) 72%
+            ),
+            linear-gradient(
+                to top,
+                rgba(0, 0, 0, 0.55) 0%,
+                rgba(0, 0, 0, 0) 26%
+            );
     }
 
-    #hero h1 {
+    /* Telefonos pequenos: lectura fuerte sobre una imagen mas centrada. */
+    @media (max-width: 639px) {
+        .hero-shade {
+            background:
+                linear-gradient(
+                    to right,
+                    rgba(0, 0, 0, 0.78) 0%,
+                    rgba(0, 0, 0, 0.58) 55%,
+                    rgba(0, 0, 0, 0.38) 100%
+                ),
+                linear-gradient(
+                    to top,
+                    rgba(0, 0, 0, 0.65) 0%,
+                    rgba(0, 0, 0, 0) 34%
+                );
+        }
+
+        .hero-meta :global(svg) {
+            width: 1.5em;
+            height: 1.5em;
+        }
     }
 
-    /* .poppins-black-italic {
-        font-family: "Poppins", sans-serif;
-        font-weight: 900;
-        font-style: italic;
-    } */
+    /* Tablets: mantenemos contraste sin oscurecer demasiado la imagen. */
+    @media (min-width: 640px) and (max-width: 1023px) {
+        .hero-shade {
+            background:
+                linear-gradient(
+                    to right,
+                    rgba(0, 0, 0, 0.74) 0%,
+                    rgba(0, 0, 0, 0.52) 42%,
+                    rgba(0, 0, 0, 0.25) 78%
+                ),
+                linear-gradient(
+                    to top,
+                    rgba(0, 0, 0, 0.58) 0%,
+                    rgba(0, 0, 0, 0) 30%
+                );
+        }
+    }
+
+    /* Escritorio: degradado suave para conservar la escena completa. */
+    @media (min-width: 1024px) {
+        .hero-shade {
+            background:
+                linear-gradient(
+                    to right,
+                    rgba(0, 0, 0, 0.72) 0%,
+                    rgba(0, 0, 0, 0.5) 38%,
+                    rgba(0, 0, 0, 0) 72%
+                ),
+                linear-gradient(
+                    to top,
+                    rgba(0, 0, 0, 0.55) 0%,
+                    rgba(0, 0, 0, 0) 26%
+                );
+        }
+    }
+
+    /* Bloques de contenido superpuestos: el estado inicial oculto lo llevan
+       los hijos (.hero-anim) para que GSAP pueda mostrarlos con stagger */
+    .hero-copy {
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .hero-copy .hero-anim {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    .hero-copy .hero-actions {
+        pointer-events: none;
+    }
+
+    .hero-copy.is-active .hero-actions {
+        pointer-events: auto;
+    }
+
+    .hero-copy :global(.buttonReserve) {
+        color: #fff;
+    }
+
+    .hero-arrow {
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        color: #fff;
+        border: 1px solid rgb(255 255 255 / 35%);
+        border-radius: 999px;
+        background: rgb(0 0 0 / 30%);
+        backdrop-filter: blur(6px);
+        transition:
+            background 250ms ease,
+            transform 250ms ease;
+    }
+
+    .hero-arrow:hover {
+        background: var(--color-primary-argb);
+        transform: scale(1.06);
+    }
+
+    .hero-arrow svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .hero-arrow:disabled {
+        opacity: 0.4;
+        pointer-events: none;
+    }
+
+    .hero-thumb {
+        --thumb-w: 4.5rem;
+        width: var(--thumb-w);
+        height: calc(var(--thumb-w) * 0.66);
+        padding: 0;
+        border: 2px solid transparent;
+        opacity: 0.55;
+        cursor: pointer;
+        transition:
+            opacity 250ms ease,
+            border-color 250ms ease,
+            transform 250ms ease,
+            outline-color 250ms ease;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+    }
+
+    .hero-thumb:hover {
+        opacity: 0.85;
+    }
+
+    .hero-thumb:focus-visible {
+        outline-color: var(--color-primary);
+    }
+
+    .hero-thumb.is-active {
+        opacity: 1;
+        border-color: var(--color-primary);
+        transform: scale(1.12);
+    }
+
+    /* Clon que crece desde la miniatura hasta cubrir el hero */
+    .hero-clone {
+        position: absolute;
+        z-index: 30;
+        overflow: hidden;
+        border-radius: 0.75rem;
+        pointer-events: none;
+        will-change: width, height;
+    }
+
+    .hero-clone img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
 
     .montserrat-italic-black {
         font-family: "Montserrat", sans-serif;
@@ -79,50 +469,243 @@ import { Icon } from "astro-icon/components";
         font-weight: 900;
         font-style: italic;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero-thumb,
+        .hero-arrow {
+            transition: none;
+        }
+    }
 </style>
 
 <script>
-    // import { gsap } from "gsap";
+    import Swiper from "swiper";
+    import { Navigation, Autoplay, Keyboard, EffectFade } from "swiper/modules";
+    import gsap from "gsap";
 
-    // import { ScrollTrigger } from "gsap/ScrollTrigger";
+    const hero = document.getElementById("hero");
+    if (hero) {
+        const copyBlocks = Array.from(
+            hero.querySelectorAll<HTMLElement>(".hero-copy"),
+        );
+        const thumbs = Array.from(
+            hero.querySelectorAll<HTMLButtonElement>(".hero-thumb"),
+        );
+        const reduceMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        ).matches;
+        let swiper: Swiper;
 
-    // gsap.registerPlugin(ScrollTrigger);
-    // console.log(gsap.version);
+        const syncActiveVideo = () => {
+            const videos = hero.querySelectorAll<HTMLVideoElement>(".hero-video");
+            const activeSlide = swiper.slides[swiper.activeIndex];
+            const videoSelector = window.matchMedia("(max-width: 639px)").matches
+                ? ".hero-video--vertical"
+                : ".hero-video--horizontal";
+            const activeVideo =
+                activeSlide?.querySelector<HTMLVideoElement>(videoSelector);
 
-    // function animateHero() {
-    //     const $titleHero = document.getElementById("Travel-title-hero");
-    //     const tl = gsap.timeline({
-    //         ease: "back.out()",
-    //     });
-    //     tl.fromTo(
-    //         $titleHero,
-    //         { autoAlpha: 0, scale: 0.8 },
-    //         {
-    //             duration: 0.7,
-    //             autoAlpha: 1,
-    //             scale: 1,
-    //             delay: 0.4,
-    //         },
-    //     )
-    //         .fromTo(
-    //             "#hero-description-travel, .btn-reserve, #priceTravel",
-    //             { autoAlpha: 0 },
-    //             { autoAlpha: 1, duration: 0.6, stagger: 0.15 },
-    //         )
-    //         .to(".hero-overlay", { opacity: 0.5 }, 0.1);
-    // }
+            videos.forEach((video) => {
+                if (video === activeVideo) return;
+                video.pause();
+                video.classList.remove("is-playing");
+            });
 
-    // // .to("#hero-description-travel", {
-    // //         duration: 1,
-    // //         autoAlpha: 1,
-    // //     }, "-=0.5");
-    // // }
+            if (!activeVideo || reduceMotion) return;
+            activeVideo.play().catch((error: unknown) => {
+                activeVideo.classList.remove("is-playing");
+                console.warn(
+                    "No se pudo reproducir el video del hero; se mantiene la imagen de respaldo.",
+                    error,
+                );
+            });
+        };
 
-    // if (document.readyState === "loading") {
-    //     document.addEventListener("DOMContentLoaded", animateHero, {
-    //         once: true,
-    //     });
-    // } else {
-    //     animateHero();
-    // }
+        hero.querySelectorAll<HTMLVideoElement>(".hero-video").forEach((video) => {
+            video.addEventListener("playing", () =>
+                video.classList.add("is-playing"),
+            );
+            video.addEventListener("error", () =>
+                video.classList.remove("is-playing"),
+            );
+        });
+
+        let current = -1;
+        let animating = false;
+
+        const setActiveThumb = (index: number) => {
+            thumbs.forEach((thumb, i) => {
+                thumb.classList.toggle("is-active", i === index);
+                thumb.setAttribute(
+                    "aria-current",
+                    i === index ? "true" : "false",
+                );
+            });
+        };
+
+        const setActiveCopyClass = (index: number) => {
+            copyBlocks.forEach((block, i) => {
+                const active = i === index;
+                block.classList.toggle("is-active", active);
+                block.setAttribute("aria-hidden", active ? "false" : "true");
+            });
+        };
+
+        /**
+         * Oculta cualquier slide previo matando tweens pendientes (evita que un
+         * texto viejo vuelva a aparecer por un delay/stagger) y muestra `index`.
+         */
+        const showCopy = (index: number, delay = 0.05) => {
+            if (index === current) return;
+            const prevIndex = current;
+            current = index;
+            setActiveCopyClass(index);
+
+            copyBlocks.forEach((block, i) => {
+                const items = block.querySelectorAll(".hero-anim");
+                gsap.killTweensOf(items);
+
+                if (i === index) {
+                    gsap.fromTo(
+                        items,
+                        { autoAlpha: 0, y: 24 },
+                        {
+                            autoAlpha: 1,
+                            y: 0,
+                            duration: reduceMotion ? 0.01 : 0.6,
+                            stagger: reduceMotion ? 0 : 0.1,
+                            delay: reduceMotion ? 0 : delay,
+                            ease: "power3.out",
+                            overwrite: true,
+                        },
+                    );
+                } else if (i === prevIndex) {
+                    gsap.set(items, { autoAlpha: 0, y: -16 });
+                } else {
+                    gsap.set(items, { autoAlpha: 0, y: 24 });
+                }
+            });
+        };
+
+        /** Animación GSAP: la miniatura crece hasta cubrir todo el hero */
+        const expandFromThumb = (index: number, onComplete: () => void) => {
+            const heroRect = hero!.getBoundingClientRect();
+            const rect = thumbs[index].getBoundingClientRect();
+            const source = hero!.querySelector<HTMLImageElement>(
+                `.swiper-slide[data-real="${index}"] img`,
+            );
+
+            const clone = document.createElement("div");
+            clone.className = "hero-clone";
+            clone.style.left = `${rect.left - heroRect.left}px`;
+            clone.style.top = `${rect.top - heroRect.top}px`;
+            clone.style.width = `${rect.width}px`;
+            clone.style.height = `${rect.height}px`;
+            if (source) {
+                const img = document.createElement("img");
+                img.src = source.getAttribute("src") ?? source.currentSrc;
+                img.alt = "";
+                clone.appendChild(img);
+            }
+            hero!.appendChild(clone);
+
+            gsap.to(clone, {
+                left: 0,
+                top: 0,
+                width: heroRect.width,
+                height: heroRect.height,
+                borderRadius: 0,
+                duration: 0.9,
+                ease: "power3.inOut",
+                onComplete() {
+                    clone.remove();
+                    onComplete();
+                },
+            });
+        };
+
+        const goToSlide = (index: number) => {
+            if (animating || index === swiper.realIndex) return;
+            animating = true;
+            swiper.allowTouchMove = false;
+            setActiveThumb(index);
+            swiper.autoplay?.stop();
+            swiper.slideToLoop(index, 0);
+
+            // Mata cualquier tween pendiente y oculta el texto activo de inmediato
+            const leavingIndex = current;
+            current = -1;
+            setActiveCopyClass(-1);
+            copyBlocks.forEach((block, i) => {
+                const items = block.querySelectorAll(".hero-anim");
+                gsap.killTweensOf(items);
+                if (i === leavingIndex) {
+                    gsap.set(items, { autoAlpha: 0, y: -14 });
+                } else {
+                    gsap.set(items, { autoAlpha: 0, y: 24 });
+                }
+            });
+
+            if (reduceMotion) {
+                showCopy(index, 0);
+                animating = false;
+                swiper.allowTouchMove = true;
+                swiper.autoplay?.start();
+                return;
+            }
+
+            expandFromThumb(index, () => {
+                showCopy(index, 0);
+                animating = false;
+                swiper.allowTouchMove = true;
+                swiper.autoplay?.start();
+            });
+        };
+
+        thumbs.forEach((thumb) => {
+            thumb.addEventListener("click", () =>
+                goToSlide(Number(thumb.dataset.index)),
+            );
+        });
+
+        swiper = new Swiper(".hero-swiper", {
+            modules: [Navigation, Autoplay, Keyboard, EffectFade],
+            effect: "fade",
+            fadeEffect: { crossFade: true },
+            loop: true,
+            speed: 900,
+            threshold: 12,
+            touchAngle: 35,
+            keyboard: { enabled: true },
+            navigation: {
+                nextEl: "#hero-next",
+                prevEl: "#hero-prev",
+            },
+            autoplay: {
+                delay: 6000,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+            },
+            on: {
+                realIndexChange(s) {
+                    syncActiveVideo();
+                    if (animating) return;
+                    setActiveThumb(s.realIndex);
+                    showCopy(s.realIndex);
+                },
+            },
+        });
+        window.addEventListener("resize", syncActiveVideo);
+
+        // Animación de entrada del primer slide
+        gsap.set(
+            copyBlocks.flatMap((block) =>
+                Array.from(block.querySelectorAll(".hero-anim")),
+            ),
+            { autoAlpha: 0, y: 24 },
+        );
+        setActiveThumb(swiper.realIndex);
+        showCopy(swiper.realIndex, 0.25);
+        syncActiveVideo();
+    }
 </script>

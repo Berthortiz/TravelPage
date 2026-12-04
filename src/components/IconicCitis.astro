@@ -4,7 +4,9 @@ import ButtonPrimary from "./ButtonPrimary.astro";
 const cities = [
     {
         label: "Osaka",
-        imgCity: "/pexels-apasaric-1510595.jpg",
+        // Versión optimizada (1920px, ~550KB) del original de 5609px / 4.4MB.
+        // Decodificar la imagen gigante en móvil congelaba la animación.
+        imgCity: "/osaka-1920.jpg",
     },
     {
         label: "Kioto",
@@ -21,14 +23,14 @@ const cities = [
     {
         cities?.map((city) => (
             <div
-                id="container-img"
-                class="visible opacity-0 flex justify-center items-center w-full h-full absolute inset-0"
+                class="visible opacity-0 overflow-hidden flex justify-center items-center w-full h-full absolute inset-0"
                 data-animate="2"
             >
                 <img
                     class="absolute inset-0 object-cover object-bottom"
                     src={city.imgCity}
                     alt={city.label}
+                    decoding="async"
                 />
                 <div class="labelCitis opacity-0 invisible blur-box z-100 flex-col items-center justify-center absolute md:py-10 md:px-18 p-10 [&_p]:text-[1.2em] text-center lg:text-left">
                     <p class="text-5xl w-fit">Japón</p>
@@ -42,7 +44,7 @@ const cities = [
                     <ButtonPrimary
                         title="Reservar"
                         link="https://wa.link/bqgy6d"
-                        additionalClass="hidden md:block [text-shadow:none] mx-auto border border-white/20 hover:border-white/40 text-white  font-light font-l py-1 px-4 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-white/30"
+                        additionalClass="[text-shadow:none] mx-auto mt-5 border border-white/20 hover:border-white/40 text-white font-light font-l py-1 px-4 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-white/30"
                     />
                 </div>
             </div>
@@ -58,6 +60,15 @@ const cities = [
         width: 100%;
         height: 100%;
     }
+
+    /* Cada tarjeta e imagen en su propia capa de GPU para que
+       los desplazamientos/zoom entre ciudades no provoquen repintados. */
+    #iconic-pictures [data-animate="2"],
+    #iconic-pictures img {
+        will-change: transform;
+        backface-visibility: hidden;
+    }
+
     [data-animate="1.5"] {
         /* text-shadow: 4px 4px 0px transparent; */
         /* text-shadow:
@@ -109,202 +120,255 @@ const cities = [
     gsap.registerPlugin(ScrollTrigger);
     gsap.registerPlugin(Flip);
 
-    function animateIconicCities() {
-        const media = gsap.matchMedia();
-        media.add(
-            {
-                isMobile: "(max-width: 1023px)",
-                isDesktop: "(min-width: 1024px)",
-            },
-            ({ conditions }) => {
-                const isMobile = conditions?.isMobile === true;
+    // Evita recalcular el pin cuando la barra de direcciones del móvil
+    // aparece/desaparece (causa saltos durante el scroll).
+    ScrollTrigger.config({ ignoreMobileResize: true });
 
-                if (isMobile) {
-                    gsap.set('[data-animate="1.6"]', { autoAlpha: 1 });
-                }
+    const setHeaderIconicState = (active: boolean) => {
+        document
+            .querySelector("#header-travel")
+            ?.classList.toggle("is-iconic-cities-active", active);
+    };
 
-                const tl = gsap.timeline({
-                    ease: "power1.out",
-                    scrollTrigger: {
-                        trigger: "#seccionIconicCities",
-                        markers: true,
-                        scrub: true,
-                        pin: true,
-                        start: "top top",
-                        end: () =>
-                            isMobile
-                                ? `+=${Math.round(window.innerHeight * 3)}`
-                                : "+=4500",
-                    },
-                });
+    // Estado final del header (común a móvil y escritorio).
+    function addHeaderOutro(tl: gsap.core.Timeline) {
+        tl.to("#header-travel", {
+            autoAlpha: 1,
+            duration: 0.5,
+            backgroundColor: "rgba(255, 101, 36, .8)",
+            onStart: () => setHeaderIconicState(true),
+            onReverseComplete: () => setHeaderIconicState(false),
+        })
+            .to(
+                "#header-pc .buttomPrimary",
+                { backgroundColor: "#ffffff", color: "#ff6524", duration: 0.5 },
+                "<",
+            )
+            .to(".text-nav-custom", { color: "#ffffff", duration: 0.5 }, "<")
+            .to(".header-logo-default", { autoAlpha: 0, duration: 0.5 }, "<")
+            .to(".header-logo-white", { autoAlpha: 1, duration: 0.5 }, "<");
+    }
 
-                tl.to({}, { duration: 1.5 })
-                    .to('[data-animate="1"]', { opacity: 0, duration: 0.5 })
-                    .to({}, { duration: 1.5 })
-
-                    .to('[data-animate="1.5"]', { y: 100, delay: 0.3 }, "<");
-
-                if (!isMobile) {
-                    tl.to(
-                        "[data-animate='1.6']",
-                        {
-                            autoAlpha: 0,
-                            delay: 0.3,
-                        },
-                        "-=0.3",
-                    );
-                }
-
-                tl.to('[data-animate="1.5"]', {
-                    autoAlpha: 0,
-                    duration: 0.5,
-                });
-
-                const cityCards =
-                    gsap.utils.toArray<HTMLElement>('[data-animate="2"]');
-                const setHeaderIconicState = (active: boolean) => {
-                    document
-                        .querySelector("#header-travel")
-                        ?.classList.toggle("is-iconic-cities-active", active);
-                };
-
-                cityCards.forEach((card, index) => {
-                    const img = card.querySelector("img");
-                    const label = card.querySelector(".labelCitis");
-                    if (index === 0) {
-                        tl.set(".text-nav-custom", { color: "#ffffff" });
-                    }
-                    const cardStart = tl.duration();
-                    // if (index === cityCards.length - 1) {
-                    //     tl.to(img, {
-                    //         autoAlpha: 0,
-                    //     });
-                    // }
-                    tl.to(card, { autoAlpha: 1, duration: 1 })
-                        .to(
-                            "#header-travel",
-                            {
-                                backgroundColor: "transparent",
-                                duration: 0.4,
-                                onStart: () => setHeaderIconicState(false),
-                                onReverseComplete: () =>
-                                    setHeaderIconicState(true),
-                            },
-                            "<",
-                        )
-                        .to(label, {
-                            // dalay: 0.5,
-                            autoAlpha: 1,
-                            scale: 1.1,
-                            duration: 2.5,
-                        })
-                        .to(
-                            {},
-                            {
-                                duration: 1,
-                            },
-                        );
-
-                    if (index < cityCards.length - 1) {
-                        tl.to(label, {
-                            autoAlpha: 0,
-                        });
-                    }
-                    if (index === cityCards.length - 1) {
-                        tl.to(".mask-japan", {
-                            maskSize: "clamp(10vh, 25%, 25vh)",
-
-                            scale: 1,
-                            duration: 5,
-                        })
-                            .to(
-                                "#header-travel",
-                                {
-                                    autoAlpha: 0,
-                                    duration: 0.5,
-                                },
-                                "<",
-                            )
-                            .to(
-                                "#container-img",
-                                {
-                                    autoAlpha: 0,
-                                    scale: 1,
-                                },
-                                "-=0.8",
-                            )
-                            .to(
-                                ".mask-japan",
-                                {
-                                    maskPosition: "50% 100%",
-                                    backgroundColor: "rgba(255, 101, 36, 1)",
-                                    duration: 2.2,
-                                    // background
-                                    //
-                                },
-                                "<",
-                            )
-                            .to("#header-travel", {
-                                autoAlpha: 1,
-                                duration: 0.5,
-                                backgroundColor: "rgba(255, 101, 36, .8)",
-                                onStart: () => setHeaderIconicState(true),
-                                onReverseComplete: () =>
-                                    setHeaderIconicState(false),
-
-                                // color: "#ff6524",
-                            })
-                            .to(
-                                "#header-pc .buttomPrimary",
-                                {
-                                    backgroundColor: "#ffffff",
-                                    color: "#ff6524",
-                                    duration: 0.5,
-                                },
-                                "<",
-                            )
-                            .to(
-                                ".text-nav-custom",
-                                {
-                                    color: "#ffffff",
-                                    duration: 0.5,
-                                },
-                                "<",
-                            )
-                            .to(
-                                ".header-logo-default",
-                                {
-                                    autoAlpha: 0,
-                                    duration: 0.5,
-                                },
-                                "<",
-                            )
-                            .to(
-                                ".header-logo-white",
-                                {
-                                    autoAlpha: 1,
-                                    duration: 0.5,
-                                },
-                                "<",
-                            );
-
-                        // .to("#label-links", {
-                        //     color: "#ff6524",
-                        // });
-                    }
-
-                    tl.to(
-                        img,
-                        {
-                            scale: 1.04,
-                            duration: index < cityCards.length - 1 ? 5.5 : 5,
-                            ease: "none",
-                        },
-                        cardStart,
-                    );
-                });
-            },
+    /* ------------------------------------------------------------------
+     * TIMELINE UNIFICADA (MÓVIL Y ESCRITORIO)
+     * - scrub suavizado para absorber tirones del scroll.
+     * - Transición tipo cortina entre ciudades (deslizamiento desde abajo
+     *   con overflow-hidden + parallax en imagen saliente y entrante +
+     *   zoom lento continuo), 100% acelerado por GPU.
+     * - Zoom geométrico en la máscara del torii: velocidad constante.
+     * ------------------------------------------------------------------ */
+    function buildTimeline(isMobile: boolean) {
+        const section = document.querySelector<HTMLElement>(
+            "#seccionIconicCities",
         );
+        if (!section) return;
+
+        const cards = gsap.utils.toArray<HTMLElement>('[data-animate="2"]');
+        const imgs = cards.map((c) => c.querySelector("img"));
+        const labels = cards.map((c) => c.querySelector(".labelCitis"));
+
+        // Estado inicial
+        if (isMobile) {
+            gsap.set('[data-animate="1.6"]', { autoAlpha: 1 });
+        }
+        gsap.set(cards, { autoAlpha: 1, yPercent: 100 });
+        gsap.set(imgs, { scale: 1.14, yPercent: -6 });
+        gsap.set(labels, { autoAlpha: 0, y: 40 });
+
+        // --- Máscara: medidas en px para poder interpolar geométricamente
+        let maskFrom = 0;
+        let maskTo = 0;
+        const mask = { p: 0 };
+        const measure = () => {
+            const vw = section.clientWidth;
+            const vh = window.innerHeight;
+            maskFrom = Math.min(vh * 48, Math.max(vw * 16, vh * 6));
+            // Equivalente a clamp(10vh, 25%, 25vh)
+            maskTo = gsap.utils.clamp(vh * 0.1, vh * 0.25, vw * 0.25);
+        };
+        const applyMask = () => {
+            const size = maskFrom * Math.pow(maskTo / maskFrom, mask.p);
+            section.style.setProperty("mask-size", `${size}px`);
+            section.style.setProperty("-webkit-mask-size", `${size}px`);
+        };
+        measure();
+        ScrollTrigger.addEventListener("refreshInit", measure);
+
+        const tl = gsap.timeline({
+            defaults: { ease: "power1.inOut" },
+            scrollTrigger: {
+                trigger: section,
+                pin: true,
+                scrub: isMobile ? 0.7 : 0.8,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+                start: "top top",
+                end: () =>
+                    isMobile
+                        ? `+=${Math.round(window.innerHeight * 4.5)}`
+                        : "+=4800",
+            },
+        });
+
+        // 1. Intro: el texto sale escalonado y el título se desliza
+        tl.to({}, { duration: 0.8 })
+            .to('[data-animate="1"]', {
+                autoAlpha: 0,
+                y: -24,
+                duration: 0.8,
+                stagger: 0.12,
+                ease: "power2.in",
+            })
+            .to(
+                '[data-animate="1.5"]',
+                { y: isMobile ? 60 : 100, duration: 1.4 },
+                "<",
+            );
+
+        if (!isMobile) {
+            tl.to(
+                '[data-animate="1.6"]',
+                { autoAlpha: 0, y: -30, duration: 0.9, ease: "power2.in" },
+                "<+=0.2",
+            );
+        }
+
+        tl.to('[data-animate="1.5"]', { autoAlpha: 0, duration: 0.6 }, "-=0.6");
+
+        // 2. Ciudades (transición fluida tipo cortina + parallax)
+        const SLIDE = 1.2;
+        const LABEL_IN_AT = 0.65;
+        const LABEL_OUT_AT = 2.7;
+        const NEXT_AT = 3.2;
+        const MASK_AT = 2.6;
+        const MASK_DUR = 4;
+
+        let cursor = tl.duration() - 0.5; // se solapa con la salida del título
+        let maskStart = 0;
+
+        cards.forEach((card, i) => {
+            const isLast = i === cards.length - 1;
+            const start = cursor;
+
+            if (i === 0) {
+                tl.set(".text-nav-custom", { color: "#ffffff" }, start);
+            }
+
+            tl.to(
+                card,
+                { yPercent: 0, duration: SLIDE, ease: "power2.out" },
+                start,
+            )
+                .to(
+                    imgs[i],
+                    { yPercent: 0, duration: SLIDE, ease: "power2.out" },
+                    start,
+                )
+                .to(
+                    "#header-travel",
+                    {
+                        backgroundColor: "transparent",
+                        duration: 0.4,
+                        onStart: () => setHeaderIconicState(false),
+                        onReverseComplete: () => setHeaderIconicState(true),
+                    },
+                    start,
+                )
+                .to(
+                    labels[i],
+                    {
+                        autoAlpha: 1,
+                        y: 0,
+                        duration: 0.9,
+                        ease: "power2.out",
+                    },
+                    start + LABEL_IN_AT,
+                );
+
+            // Parallax: la ciudad anterior sube suavemente mientras la tapan
+            if (i > 0) {
+                tl.to(
+                    imgs[i - 1],
+                    { yPercent: -12, duration: SLIDE, ease: "power2.out" },
+                    start,
+                );
+            }
+
+            if (!isLast) {
+                tl.to(
+                    labels[i],
+                    {
+                        autoAlpha: 0,
+                        y: -30,
+                        duration: 0.5,
+                        ease: "power2.in",
+                    },
+                    start + LABEL_OUT_AT,
+                );
+                cursor = start + NEXT_AT;
+            } else {
+                maskStart = start + MASK_AT;
+            }
+
+            // Zoom lento continuo (Ken Burns) mientras la ciudad está en pantalla
+            tl.to(
+                imgs[i],
+                {
+                    scale: 1,
+                    ease: "none",
+                    duration: isLast ? MASK_AT + MASK_DUR : NEXT_AT + SLIDE,
+                },
+                start,
+            );
+        });
+
+        // 3. Máscara del torii
+        tl.to(
+            mask,
+            {
+                p: 1,
+                duration: MASK_DUR,
+                ease: "power1.inOut",
+                onUpdate: applyMask,
+            },
+            maskStart,
+        )
+            .to("#header-travel", { autoAlpha: 0, duration: 0.5 }, maskStart)
+            .to(
+                cards,
+                { autoAlpha: 0, duration: 0.6 },
+                maskStart + MASK_DUR - 0.6,
+            )
+            .to(
+                section,
+                {
+                    maskPosition: "50% 100%",
+                    backgroundColor: "rgba(255, 101, 36, 1)",
+                    duration: 2,
+                    ease: "power2.inOut",
+                },
+                maskStart + MASK_DUR - 0.6,
+            );
+
+        addHeaderOutro(tl);
+
+        return () => {
+            ScrollTrigger.removeEventListener("refreshInit", measure);
+            section.style.removeProperty("mask-size");
+            section.style.removeProperty("-webkit-mask-size");
+        };
+    }
+
+    function animateIconicCities() {
+        // Pre-decodifica las imágenes para que no haya un frame congelado
+        // la primera vez que aparece cada ciudad.
+        document
+            .querySelectorAll<HTMLImageElement>("#iconic-pictures img")
+            .forEach((img) => img.decode?.().catch(() => {}));
+
+        const media = gsap.matchMedia();
+        media.add("(max-width: 1023px)", () => buildTimeline(true));
+        media.add("(min-width: 1024px)", () => buildTimeline(false));
     }
     // --------------------------
 
