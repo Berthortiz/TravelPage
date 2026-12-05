@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+:root {
+    --global-padding-x: 3.5rem;
+}
+
 /* Global font settings */
 * {
     font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
